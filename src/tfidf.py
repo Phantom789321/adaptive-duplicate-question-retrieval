@@ -10,7 +10,7 @@ class TFIDF():
         self.corpus = corpus
         self.x = self.vectorizer.fit_transform(corpus['text'])
     
-    def retrieve(self, query, k):
+    def retrieve(self, query, k=50):
         if not (k and 0 < k <= len(self.corpus)):
             raise ValueError("Invalid value for k.")
 

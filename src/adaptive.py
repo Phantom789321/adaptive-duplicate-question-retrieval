@@ -1,16 +1,22 @@
+import numpy as np
 
 
 class AdaptiveRetriever():
 
-    def __init__(self, retriever, reranker, threshold=0.05):
+    def __init__(self, retriever, reranker, threshold=0.05, feature='top5_margin'):
         self.retriever = retriever
         self.reranker = reranker
         self.threshold = threshold
+        self.feature = feature
 
 
     def should_rerank(self, candidates):
         scores = candidates['score']
-        return (scores.iloc[0] - scores.iloc[4]) < self.threshold
+
+        if self.feature == 'top5_margin':
+            return (scores.iloc[0] - scores.iloc[4]) < self.threshold
+        if self.feature == 'std_top10_score':
+            return np.std(scores[:10])
 
     
     def retrieve(self, query, k=50):
