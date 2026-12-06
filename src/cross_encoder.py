@@ -18,6 +18,6 @@ class CrossRetriever():
         return candidates.sort_values(by='score', ascending=False)
     
     
-    def retrieve(self, query, k):
+    def retrieve(self, query, k=50):
         retrieved = self.retriever.retrieve(query, k)
         return self.rerank(query, retrieved)
