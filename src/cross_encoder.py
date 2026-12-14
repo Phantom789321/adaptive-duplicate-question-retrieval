@@ -13,6 +13,7 @@ class CrossRetriever():
         sentences = [[query, text] for text in candidates['text']]
 
         candidates['score'] = self.model.predict(sentences)
+        candidates['reranked'] = True
         return candidates.sort_values(by='score', ascending=False)
     
     

@@ -88,7 +88,8 @@ def test_result_columns(results):
         "ndcg@10",
         "latency_ms",
         "retrieved_ids",
-        "retrieved_scores"
+        "retrieved_scores",
+        "reranked"
     }
 
     assert set(results.columns) == expected_columns
@@ -231,7 +232,8 @@ def test_aggregate_controlled_values():
         "recall@50": [0.5, 1.0, 1.0, 1.0],
         "rr@10": [0.0, 0.5, 0.5, 1.0],
         "ndcg@10": [0.0, 0.4, 0.6, 1.0],
-        "latency_ms": [10.0, 20.0, 30.0, 40.0]
+        "latency_ms": [10.0, 20.0, 30.0, 40.0],
+        "reranked": [True, True, True, True]
     })
 
     summary = aggregate_results(results)
