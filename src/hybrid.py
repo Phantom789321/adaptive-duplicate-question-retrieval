@@ -4,7 +4,7 @@ import numpy as np
 
 class Hybrid():
 
-    def __init__(self, tfidf, sbert, alpha=0.9, c=20):
+    def __init__(self, tfidf, sbert, alpha=0.8, c=1):
         self.tfidf = tfidf
         self.sbert = sbert
         self.alpha = alpha

@@ -62,11 +62,12 @@ def evaluate(retriever, queries, qrels, k=50):
         latency_ms = (end-start) * 1000
 
         retrieved_ids = retrieved['_id'].to_list()
+        reranked = bool(retrieved['reranked'].iloc[0]) if 'reranked' in retrieved.columns else False
 
         res.append({'query_id': query_id, 'recall@5': recall_k(retrieved_ids, ground_truths, 5), 'recall@10': recall_k(retrieved_ids, ground_truths, 10), 
                     'recall@50': recall_k(retrieved_ids, ground_truths, 50), 'rr@10': reciprocal_rank_k(retrieved_ids, ground_truths, 10), 
                     'ndcg@10': ndcg_k(retrieved_ids, ground_truths, 10), 'latency_ms': latency_ms, 'retrieved_ids': retrieved_ids, 
-                    'retrieved_scores': retrieved['score'].to_list()})
+                    'retrieved_scores': retrieved['score'].to_list(), 'reranked': reranked})
     
     return pd.DataFrame(res)
 
@@ -85,6 +86,9 @@ def aggregate_results(results):
     "mean_latency_ms": results['latency_ms'].mean(),
     "p50_latency_ms": results['latency_ms'].quantile(0.5),
     "p95_latency_ms": results['latency_ms'].quantile(0.95),
-    "p99_latency_ms": results['latency_ms'].quantile(0.99)
+    "p99_latency_ms": results['latency_ms'].quantile(0.99),
+    'rerank_rate': results['reranked'].mean(),
+    'num_reranked': int(results['reranked'].sum()),
+    'mean_ce_pairs': 50 * results['reranked'].mean()
     }
 

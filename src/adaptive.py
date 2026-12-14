@@ -10,13 +10,34 @@ class AdaptiveRetriever():
         self.feature = feature
 
 
-    def should_rerank(self, candidates):
-        scores = candidates['score']
+    def calculate_confidence(self, candidates):
+        scores = candidates["score"].to_numpy(dtype=np.float64)
 
-        if self.feature == 'top5_margin':
-            return (scores.iloc[0] - scores.iloc[4]) < self.threshold
-        if self.feature == 'std_top10_score':
+        if self.feature == "top_score":
+            return scores[0]
+
+        if self.feature == "score_margin":
+            return scores[0] - scores[1]
+
+        if self.feature == "top5_margin":
+            return scores[0] - scores[4]
+
+        if self.feature == "mean_top5_score":
+            return np.mean(scores[:5])
+
+        if self.feature == "mean_top10_score":
+            return np.mean(scores[:10])
+
+        if self.feature == "std_top5_score":
+            return np.std(scores[:5])
+
+        if self.feature == "std_top10_score":
             return np.std(scores[:10])
+
+
+    def should_rerank(self, candidates):
+        confidence = self.calculate_confidence(candidates)
+        return confidence < self.threshold
 
     
     def retrieve(self, query, k=50):
@@ -25,7 +46,11 @@ class AdaptiveRetriever():
         
         candidates = self.retriever.retrieve(query, k)
         
-        if self.should_rerank(candidates):
-            return self.reranker.rerank(query, candidates)
-        
+        reranked = self.should_rerank(candidates)
+
+        if reranked:
+            candidates = self.reranker.rerank(query, candidates)
+
+        candidates["reranked"] = reranked
+
         return candidates
