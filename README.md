@@ -43,7 +43,7 @@ conda activate duplicate-retrieval
 
 ## Reproducing the Experiments
 
-1. Open `notebooks/generate_quora_embeddings.ipynb` in Google Colab, enable a GPU runtime, and run all cells.
+1. Open `notebooks/generate_quora_embeddings_colab.ipynb` in Google Colab, enable a GPU runtime, and run all cells.
 2. Download the generated files and place them in `data/cache/`:
    - `minilm_corpus_embeddings.npy`
    - `minilm_corpus_ids.npy`
