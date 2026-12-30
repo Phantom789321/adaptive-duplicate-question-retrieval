@@ -7,34 +7,20 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 from fastapi import Request
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    print("Loading retrieval system...")
+class SearchResult(BaseModel):
+    id: int
+    text: str
+    score: float
 
-    app.state.service = RetrievalService()
-
-    print("Retrieval system ready.")
-
-    yield
-
-    del app.state.service
-
-
-app = FastAPI(
-    title="Duplicate Question Retrieval API",
-    version="1.0.0",
-    lifespan=lifespan
-)
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
-
+class SearchResponse(BaseModel):
+    query: str
+    method: str
+    latency_ms: float
+    reranked: bool
+    results: list[SearchResult]
 
 class SearchRequest(BaseModel):
-    model_config = ConfigDict(
-        str_strip_whitespace=True
-    )
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     query: str = Field(min_length=1, max_length=1000)
 
@@ -47,24 +33,40 @@ class SearchRequest(BaseModel):
     ] = "adaptive"
 
 
-@app.post("/search")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Loading retrieval system...")
+
+    app.state.service = RetrievalService()
+
+    print("Retrieval system ready.")
+
+    try:
+        yield
+
+    finally:
+        del app.state.service
+
+
+app = FastAPI(title="Duplicate Question Retrieval API", version="1.0.0", lifespan=lifespan)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/search", response_model=SearchResponse)
 def search(body: SearchRequest, request: Request):
 
     service = request.app.state.service
 
-    return service.search(
-        query=body.query,
-        k=body.k,
-        method=body.method
-    )
+    return service.search(query=body.query, k=body.k, method=body.method)
 
 @app.get("/methods")
 def methods(request: Request):
     service = request.app.state.service
 
-    return {
-        "methods": list(service.retrievers.keys())
-    }
+    return {"methods": list(service.retrievers.keys())}
 
 
 @app.get("/stats")
